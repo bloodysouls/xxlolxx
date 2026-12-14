@@ -1,5 +1,5 @@
 --[[
-    Gakusen Hub Launcher (Auto-Fish, Auto-Delivery & Height Spinner)
+    Gakusen Hub Launcher (Auto-Fish, Auto-Delivery & Spinner)
     Target: Gakusen (PlaceId: 134236830050671)
     UI: Rayfield Gen2 (https://sirius.menu/gen2)
 ]]
