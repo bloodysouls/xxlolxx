@@ -168,8 +168,8 @@ local MODULES = {
     },
     spinner = {
         key = "spinner",
-        titleEn = "Height Spinner",
-        titlePt = "Height Spinner",
+        titleEn = "Gakusen Spinner",
+        titlePt = "Gakusen Spinner",
         folder = "GakusenHeightSpin",
         autoloadFile = "GakusenHeightSpin/autoload.lua",
         primaryUrl = "https://raw.githubusercontent.com/bloodysouls/xxlolxx/main/gakusen/spinner_a4c8e1.lua",
@@ -311,8 +311,8 @@ local PT_BR_UI = {
     ["Launches Auto-Fish with Staff Detector & Server-Hop."] = "Inicia a pesca automatica na Zona Segura com Detector de Staff & Server-Hop.",
     ["Load Auto-Delivery"] = "Carregar Auto-Delivery",
     ["Launches Tofu Auto-Delivery with built-in No-Go zones & Server-Hop."] = "Inicia as entregas de Tofu com zonas ignoradas prontas & Server-Hop.",
-    ["Load Height Spinner"] = "Carregar Height Spinner",
-    ["Launches Height Spinner with multi-category spins, Pity picks & slot gear."] = "Inicia o Height Spinner com giro de itens, Pity & gestao de slots.",
+    ["Load Gakusen Spinner"] = "Carregar Gakusen Spinner",
+    ["Launches Gakusen Spinner with height, item rolls, Pity & slot gear."] = "Inicia o Gakusen Spinner com altura, giro de itens, Pity e slots.",
     ["Cache & Updates"] = "Cache & Atualizacoes",
     ["Use Cached Scripts"] = "Usar Cache Local",
     ["Loads saved local copies when available instead of downloading each time."] = "Carrega as copias salvas localmente em vez de baixar tudo toda vez.",
@@ -549,8 +549,8 @@ TabLauncher:CreateButton({
 })
 
 TabLauncher:CreateButton({
-    name = "Load Height Spinner",
-    description = "Launches Height Spinner with multi-category spins, Pity picks & slot gear.",
+    name = "Load Gakusen Spinner",
+    description = "Launches Gakusen Spinner with height, item rolls, Pity & slot gear.",
     callback = function()
         launchModule("spinner")
     end,
