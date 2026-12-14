@@ -1,5 +1,5 @@
 --[[
-    Gakusen Hub Launcher (Auto-Fish & Auto-Delivery)
+    Gakusen Hub Launcher (Auto-Fish, Auto-Delivery & Height Spinner)
     Target: Gakusen (PlaceId: 134236830050671)
     UI: Rayfield Gen2 (https://sirius.menu/gen2)
 ]]
@@ -144,6 +144,7 @@ local RAYFIELD_CACHE_PATHS = {
     "GakusenLauncher/rayfield_gen2.lua",
     "GakusenDelivery/rayfield_gen2.lua",
     "GakusenFishing/rayfield_gen2_cache.lua",
+    "GakusenHeightSpin/rayfield_gen2_cache.lua",
 }
 
 local MODULES = {
@@ -164,6 +165,15 @@ local MODULES = {
         autoloadFile = "GakusenDelivery/autoload.lua",
         primaryUrl = "https://raw.githubusercontent.com/bloodysouls/xxlolxx/main/gakusen/delivery_dbd6c0.lua",
         mirrorUrl = "https://cdn.jsdelivr.net/gh/bloodysouls/xxlolxx@main/gakusen/delivery_dbd6c0.lua",
+    },
+    spinner = {
+        key = "spinner",
+        titleEn = "Height Spinner",
+        titlePt = "Height Spinner",
+        folder = "GakusenHeightSpin",
+        autoloadFile = "GakusenHeightSpin/autoload.lua",
+        primaryUrl = "https://raw.githubusercontent.com/bloodysouls/xxlolxx/main/gakusen/spinner_a4c8e1.lua",
+        mirrorUrl = "https://cdn.jsdelivr.net/gh/bloodysouls/xxlolxx@main/gakusen/spinner_a4c8e1.lua",
     },
 }
 
@@ -296,22 +306,28 @@ local PT_BR_UI = {
     ["Gakusen Suite"] = "Gakusen Suite",
     ["Launcher"] = "Launcher",
     ["Select Script"] = "Selecionar Script",
-    ["Load Auto-Fish (Safe Zone)"] = "Carregar Auto-Fish (Zona Segura)",
-    ["Starts the Gakusen Fishing automation suite with Staff Detector & Server-Hop."] = "Inicia a suite de pesca automatica com Detector de Staff & Server-Hop.",
-    ["Load Auto-Delivery (Tofu)"] = "Carregar Auto-Delivery (Tofu)",
-    ["Starts the Tofu Delivery automation suite with 195 preset No-Go zones & Server-Hop."] = "Inicia a suite de entregas Tofu com 195 zonas No-Go padrao & Server-Hop.",
+    ["Status"] = "Status",
+    ["Load Auto-Fish"] = "Carregar Auto-Fish",
+    ["Launches Auto-Fish with Staff Detector & Server-Hop."] = "Inicia a pesca automatica na Zona Segura com Detector de Staff & Server-Hop.",
+    ["Load Auto-Delivery"] = "Carregar Auto-Delivery",
+    ["Launches Tofu Auto-Delivery with built-in No-Go zones & Server-Hop."] = "Inicia as entregas de Tofu com zonas ignoradas prontas & Server-Hop.",
+    ["Load Height Spinner"] = "Carregar Height Spinner",
+    ["Launches Height Spinner with multi-category spins, Pity picks & slot gear."] = "Inicia o Height Spinner com giro de itens, Pity & gestao de slots.",
     ["Cache & Updates"] = "Cache & Atualizacoes",
-    ["Prefer Cached Build (Instant Offline Boot)"] = "Preferir Build em Cache (Boot Instantaneo)",
-    ["Uses saved autoload.lua when available instead of fetching GitHub on every launch."] = "Usa o autoload.lua salvo quando disponivel sem baixar do GitHub toda vez.",
-    ["Force Update Both Scripts"] = "Atualizar Cache dos 2 Scripts",
-    ["Downloads fresh copies from GitHub into autoload.lua without launching."] = "Baixa copias novas do GitHub para autoload.lua sem abrir nenhum script ainda.",
+    ["Use Cached Scripts"] = "Usar Cache Local",
+    ["Loads saved local copies when available instead of downloading each time."] = "Carrega as copias salvas localmente em vez de baixar tudo toda vez.",
+    ["Update All Scripts"] = "Atualizar Todos os Scripts",
+    ["Downloads fresh copies of every script into local cache without launching."] = "Baixa copias atualizadas de todos os scripts para o cache sem abrir nenhum.",
     ["Clear Local Caches"] = "Limpar Caches Locais",
+    ["Removes locally saved scripts and UI cache files."] = "Remove os scripts em cache e arquivos temporarios da interface.",
     ["Settings"] = "Configuracoes",
     ["Environment"] = "Ambiente",
+    ["Diagnostics"] = "Diagnostico",
     ["Preferences"] = "Preferencias",
     ["Language / Idioma"] = "Idioma / Language",
+    ["Switch the launcher language between English and Portuguese."] = "Alterna o idioma do launcher entre Ingles e Portugues.",
     ["Close Launcher"] = "Fechar Launcher",
-    ["Status"] = "Status",
+    ["Closes the launcher window."] = "Fecha a janela do launcher.",
 }
 
 --=====================================================================
@@ -513,30 +529,38 @@ TabLauncher:CreateSection({ name = "Select Script" })
 
 UI.statusText = TabLauncher:CreateText({
     name = "Status",
-    text = trPair("Ready. Choose a module below to load.", "Pronto. Escolha um modulo abaixo para carregar."),
+    text = trPair("Ready. Pick a script below to start.", "Pronto. Escolha um script abaixo para iniciar."),
 })
 
 TabLauncher:CreateButton({
-    name = "Load Auto-Fish (Safe Zone)",
-    description = "Starts the Gakusen Fishing automation suite with Staff Detector & Server-Hop.",
+    name = "Load Auto-Fish",
+    description = "Launches Auto-Fish with Staff Detector & Server-Hop.",
     callback = function()
         launchModule("fish")
     end,
 })
 
 TabLauncher:CreateButton({
-    name = "Load Auto-Delivery (Tofu)",
-    description = "Starts the Tofu Delivery automation suite with 195 preset No-Go zones & Server-Hop.",
+    name = "Load Auto-Delivery",
+    description = "Launches Tofu Auto-Delivery with built-in No-Go zones & Server-Hop.",
     callback = function()
         launchModule("delivery")
+    end,
+})
+
+TabLauncher:CreateButton({
+    name = "Load Height Spinner",
+    description = "Launches Height Spinner with multi-category spins, Pity picks & slot gear.",
+    callback = function()
+        launchModule("spinner")
     end,
 })
 
 TabLauncher:CreateSection({ name = "Cache & Updates" })
 
 TabLauncher:CreateToggle({
-    name = "Prefer Cached Build (Instant Offline Boot)",
-    description = "Uses saved autoload.lua when available instead of fetching GitHub on every launch.",
+    name = "Use Cached Scripts",
+    description = "Loads saved local copies when available instead of downloading each time.",
     value = Config.preferCache,
     callback = function(v)
         Config.preferCache = v == true
@@ -544,29 +568,32 @@ TabLauncher:CreateToggle({
 })
 
 TabLauncher:CreateButton({
-    name = "Force Update Both Scripts",
-    description = "Downloads fresh copies from GitHub into autoload.lua without launching.",
+    name = "Update All Scripts",
+    description = "Downloads fresh copies of every script into local cache without launching.",
     callback = function()
         if Runtime.launching or Runtime.unloaded then return end
         Runtime.launching = true
-        setStatus(trPair("Updating caches from GitHub...", "Atualizando caches do GitHub..."), "UPDATING", Color3.fromRGB(95, 175, 255))
+        setStatus(trPair("Updating all scripts from GitHub...", "Atualizando todos os scripts..."), "UPDATING", Color3.fromRGB(95, 175, 255))
         task.spawn(function()
-            local updated = {}
+            local total = 0
+            local updated = 0
             for _, mod in pairs(MODULES) do
+                total = total + 1
                 local fn, src = fetchAndCompileModule(mod, false)
                 if fn and src then
                     if writeFileSafe(mod.folder, mod.autoloadFile, src) then
-                        table.insert(updated, mod.key)
+                        updated = updated + 1
                     end
                 end
             end
             Runtime.launching = false
-            if #updated == 2 then
-                setStatus(trPair("Updated both scripts in autoload.lua.", "Ambos os scripts atualizados em autoload.lua."), "STANDBY", Color3.fromRGB(80, 200, 120))
-                notify("Cache Updated", trPair("Fishing & Delivery cached cleanly.", "Fishing e Delivery atualizados no cache."), 4)
+            if updated == total and total > 0 then
+                setStatus(trPair("All scripts updated in local cache.", "Todos os scripts atualizados no cache."), "STANDBY", Color3.fromRGB(80, 200, 120))
+                notify("Cache Updated", trPair("All " .. tostring(total) .. " scripts cached cleanly.", "Todos os " .. tostring(total) .. " scripts atualizados."), 4)
             else
-                setStatus(trPair("Partial update (" .. tostring(#updated) .. "/2).", "Atualizacao parcial (" .. tostring(#updated) .. "/2)."), "WARN", Color3.fromRGB(235, 168, 70))
-                notify("Cache Warning", trPair("Updated " .. tostring(#updated) .. "/2 scripts.", "Atualizados " .. tostring(#updated) .. "/2 scripts."), 5)
+                local msg = s_format("%d/%d", updated, total)
+                setStatus(trPair("Partial update (" .. msg .. ").", "Atualizacao parcial (" .. msg .. ")."), "WARN", Color3.fromRGB(235, 168, 70))
+                notify("Cache Warning", trPair("Updated " .. msg .. " scripts.", "Atualizados " .. msg .. " scripts."), 5)
             end
         end)
     end,
@@ -574,10 +601,12 @@ TabLauncher:CreateButton({
 
 TabLauncher:CreateButton({
     name = "Clear Local Caches",
+    description = "Removes locally saved scripts and UI cache files.",
     callback = function()
         if Runtime.launching or Runtime.unloaded then return end
-        removeFileSafe(MODULES.fish.autoloadFile)
-        removeFileSafe(MODULES.delivery.autoloadFile)
+        for _, mod in pairs(MODULES) do
+            removeFileSafe(mod.autoloadFile)
+        end
         for _, p in ipairs(RAYFIELD_CACHE_PATHS) do
             removeFileSafe(p)
         end
@@ -596,6 +625,7 @@ TabSettings:CreateText({
 TabSettings:CreateSection({ name = "Preferences" })
 TabSettings:CreateDropdown({
     name = "Language / Idioma",
+    description = "Switch the launcher language between English and Portuguese.",
     options = { "English (en)", "Portugues (pt-br)" },
     value = (Config.language == "PT-BR") and "Portugues (pt-br)" or "English (en)",
     callback = function(opt)
@@ -603,12 +633,16 @@ TabSettings:CreateDropdown({
         local targetLocale = s_find(chosen, "pt-br", 1, true) and "pt-br" or "en"
         Config.language = (targetLocale == "pt-br") and "PT-BR" or "EN"
         pcall(function() Window:SetLocale(targetLocale) end)
+        if not Runtime.launching then
+            setStatus(trPair("Ready. Pick a script below to start.", "Pronto. Escolha um script abaixo para iniciar."))
+        end
         notify("Language", "Locale: " .. targetLocale, 3)
     end,
 })
 
 TabSettings:CreateButton({
     name = "Close Launcher",
+    description = "Closes the launcher window.",
     callback = function()
         task.spawn(unloadLauncherWindow)
     end,
